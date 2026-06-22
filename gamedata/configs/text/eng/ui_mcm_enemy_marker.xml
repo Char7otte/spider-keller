@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="windows-1251"?>
+
+<string_table>
+	
+    <string id="ui_mcm_enemy_marker_title">
+		<text>Enemy marker</text>
+	</string>
+    <string id="ui_mcm_menu_enemy_marker">
+		<text>Enemy marker</text>
+	</string>
+    <string id="ui_mcm_enemy_marker_range">
+		<text>Range(m)to enemy</text>
+	</string>
+	<string id="ui_mcm_enemy_marker_range_desc">
+		<text>Range in meters for the marker to appear</text>
+	</string>
+	<string id="ui_mcm_enemy_marker_show_distance">
+		<text>Show distance on marker</text>
+	</string>		
+	<string id="ui_mcm_enemy_marker_show_distance_desc">
+		<text>Show distance on marker</text>
+	</string>	
+	<string id="ui_mcm_enemy_marker_show_name">
+		<text>Show enemy kind on marker</text>
+	</string>		
+	<string id="ui_mcm_enemy_marker_show_name_desc">
+		<text>Show enemy kind on marker</text>
+	</string>	
+	<string id="ui_mcm_enemy_marker_actor_seen">
+		<text>Consider enemy visibility</text>
+	</string>		
+	<string id="ui_mcm_enemy_marker_actor_seen_desc">
+		<text>Consider enemy visibility</text>
+	</string>	
+</string_table>

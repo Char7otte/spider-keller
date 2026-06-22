@@ -1,0 +1,20 @@
+<!--
+**  FROM Personal Adjustable Waypoint
+**  Author: Catspaw (CatspawMods @ ModDB)
+	Contents: Texture definitions. You probably shouldn't 
+	mess with this unless you know what you're doing.
+
+-->
+<w>
+	<file name ="ui\enemy_marker\ui_icons_enemy_marker">
+
+		<texture id = "ui_icons_enemy_marker_crosshair_valid" x="128" y="96" width="64" height="64" />
+
+		<texture id = "ui_icons_enemy_marker_crosshair_targetlock" x="896" y="160" width="128" height="128" />
+
+		<texture id = "ui_icons_enemy_marker_crosshair_targetid" x="896" y="288" width="128" height="128" />
+
+	</file>
+
+</w>
+

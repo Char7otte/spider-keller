@@ -1,0 +1,19 @@
+local defaults = {
+ 	["range"]      			= 100,
+    ["show_distance"]       = true,
+	["show_name"]       	= true,
+	["actor_seen"]       	= true
+}
+ function on_mcm_load()
+    op = {
+        id = "enemy_marker", sh = true, gr = {
+            { id = "banner", type = "slide", text = "ui_mcm_enemy_marker_title", size = { 512, 50 }, spacing = 20 },
+            { id = "range",  type =  "track", val = 2, min = 0, max = 500, step = 10, def = 100 },
+			{ id = "show_distance", type = "check", val = 1, def = true},
+			{ id = "show_name", type = "check", val = 1, def = true},
+			{ id = "actor_seen", type = "check", val = 1, def = true},
+        }
+    }
+
+    return op
+end
