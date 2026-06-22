@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <w>
-	<marker x="0" y="0" width="8" height="5" stretch="1" alignment="c" location_level="5" light_anim="ui_slow_blinking_alpha" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1">
+	<marker x="0" y="0" width="0" height="0" stretch="1" alignment="c" location_level="5" light_anim="ui_slow_blinking_alpha" la_cyclic="1" la_texture="1" la_text="0" la_alpha="1">
 	    <texture>ui_icons_enemy_marker_crosshair_valid</texture>
 	    <border x="0" y="0" width="0" height="0" stretch="0" light_anim="ui_slow_blinking_alpha" la_cyclic="1" la_texture="1" la_text="0" la_alpha="255">
 	    </border>
