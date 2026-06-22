@@ -5,105 +5,8 @@ local UF_MARKER_SHOW_NAME = ui_mcm and ui_mcm.get("enemy_marker/show_name") or f
 local UF_MARKER_ACTOR_SEEN = ui_mcm and ui_mcm.get("enemy_marker/actor_seen") or false
 local marker_enemy_storage = {}
 local marker_dist
-local npc_name
-local rank_name
-local npc_critically_wounded
-local npc_relation
-local marker_color
-local text_color
-local clr_g  = utils_xml.get_color("d_green")
-local clr_y  = utils_xml.get_color("yellow")
-local clr_r  = utils_xml.get_color("d_red")
-local npc_see
-local em_near_fade_dist           = 1    
-local em_far_fade_dist            = UF_MARKER_ENEMY_RANGE * 0.5
-local em_far_hide_dist            = UF_MARKER_ENEMY_RANGE
+local npc_name = "WARNING"
 unsquish_ratio              = 1
-
-local monster_clsid_to_name = {
-	[clsid.rat] 			= "rat",
-	[clsid.rat_s]			= "rat",
-	[clsid.bloodsucker_s] 	= "bloodsucker",
-	[clsid.boar_s] 			= "boar",
-	[clsid.burer_s] 		= "burer",
-	[clsid.chimera_s]		= "chimera",
-	[clsid.controller_s]	= "controller",
-	[clsid.dog_s]			= "dog",
-	[clsid.flesh_s]			= "flesh",
-	[clsid.gigant_s]		= "gigant",
-	[clsid.psy_dog_s]		= "psy_dog",
-	[clsid.psy_dog_phantom_s] = "psy_dog",
-	[clsid.pseudodog_s]		= "pseudodog",
-	[clsid.snork_s]			= "snork",
-	[clsid.tushkano_s]		= "tushkano",
-	[clsid.cat_s]			= "cat",
-	[clsid.fracture_s]		= "fracture",
-	[clsid.zombie_s]		= "zombie"
-}
-local monster_kind_to_name = {
-	["SM_KARLIK"]			= "karlik",
-	["SM_PSYSUCKER"]		= "psysucker",
-	["SM_LURKER"]			= "lurker",
-    ["SM_POLTER_G"]			= "poltergeist",
-	["SM_PYRO_G"]			= "pyrogeist",
-	["SM_PSEUDO_G"]			= "pseudogeist"
-}
-local function GetMutantName(obj)
-    local sec = type(obj.section) == "function" and obj:section() or obj:section_name()
-    local kind = SYS_GetParam(0, sec, "kind")
-    local cls = obj:clsid()
-    return monster_kind_to_name[kind] or monster_clsid_to_name[cls]
-end
-
-local function scale_by_dist(element,dist,w,h,min,mid,max,unsquish)
-    dist        = clamp(dist,0,max)
-    local nw    = w
-    local nh    = h
-    if (dist <= min) then
-        nw      = w + ((1 - (dist / min)) * (w * 0.5))
-        nh      = h + ((1 - (dist / min)) * (h * 0.5))
-    elseif dist > mid then
-        nw      = w - (((dist - mid) / (max - mid)) * (w * 0.4)) -- trying 0.4 rather than 0.3 to bring down min size
-        nh      = h - (((dist - mid) / (max - mid)) * (h * 0.4))
-    end
-
-    if unsquish then
-        nw = nw * unsquish_ratio
-    end
-
-    return nw,nh
-end
-
-local function fade_by_dist(element,dist,min,mid,max,alpha,r,g,b,mode)
-    -- 0    :   fade Static element
-    -- 1    :   fade text in Static
-    -- 2    :   fade text in TextWnd
-
-    alpha   = alpha or 255
-    r       = r or 255
-    g       = g or 255
-    b       = b or 255
-    if (dist <= min) then
-        if dist < min then
-             alpha = alpha * (dist / min)
-        end
-     elseif dist > mid then
-        if (mid > 0) then
-          if (dist > (mid + max)) then
-             alpha = 0
-          elseif dist > mid then
-             alpha = alpha * (1 - ((dist - mid) / max))
-          end
-       end
-    end
-    if mode == 1 then
-        element:TextControl():SetTextColor(GetARGB(alpha,r,g,b))
-    elseif mode == 2 then
-        element:SetTextColor(GetARGB(alpha,r,g,b))
-    else
-        element:SetTextureColor(GetARGB(alpha,r,g,b))
-    end
-end
 
 function marker_enemy_actor_on_update()
 	local t = db.storage
@@ -138,10 +41,10 @@ function marker_enemy_validate_npc(npc)
 	if not npc:alive() then
 		return false
 	end
-	
-    if IsStalker(npc) and npc:relation(db.actor) < game_object.enemy then
-        return false
-    end	
+
+	if IsStalker(npc) then
+		return false
+	end
 	
 	marker_dist = math.sqrt(npc:position():distance_to_sqr(db.actor:position()))
 	
@@ -149,43 +52,11 @@ function marker_enemy_validate_npc(npc)
 		return false
 	end
 	
-	actor_see = npc:see(db.actor)
+	-- local actor_see = npc:see(db.actor)
 	
-	if (not actor_see) and UF_MARKER_ACTOR_SEEN then
-		return false
-	end	
-
-	npc_critically_wounded = npc:critically_wounded()
-	npc_relation = npc and (npc:alive()) and npc:relation(db.actor) or 3
-	
-	if npc_relation == game_object.enemy then
-		marker_color = clr_r
-	elseif npc_relation == game_object.neutral then
-		marker_color = clr_y
-	elseif npc_relation == game_object.friend then
-		marker_color = clr_g
-	end	
-	
-	if npc_critically_wounded then
-		text_color = clr_r
-	else 
-		text_color = clr_y
-	end	
-	
-	if IsMonster(npc) then
-		npc_name = GetMutantName(npc)
-	elseif IsStalker(npc) then
-		npc_name = "stalker"
-	else	
-		npc_name = "unknown"
-	end	
-	--fucking rats
-	if npc_name == "rat" then
-		return false
-	end	
-	--fucking rats
-	rank_name = ranks.get_obj_rank_name(npc)
-	npc_see = db.actor:see(npc)
+	-- if (not actor_see) and UF_MARKER_ACTOR_SEEN then
+	-- 	return false
+	-- end	
 		
 	return true
 end
@@ -237,9 +108,6 @@ function ui_marker_enemy:Update()
 			if (self.ele[id] == nil) then
 				self.ele[id] = {}
 				self.ele[id].marker = self.xml:InitStatic("marker",self)
-				self.ele[id].marker_zoom = self.xml:InitStatic("marker_zoom",self)
-				self.ele[id].border = self.xml:InitStatic("marker:border",self.ele[id].marker)
-				self.ele[id].border_zoom = self.xml:InitStatic("marker_zoom:border",self.ele[id].marker_zoom)
 				if UF_MARKER_SHOW_DISTANSE then
 					self.ele[id].text1 = self.xml:InitTextWnd("marker:st_dist",self.ele[id].marker)							
 					self.ele[id].text1_zoom = self.xml:InitTextWnd("marker_zoom:st_dist",self.ele[id].marker_zoom)							
@@ -249,63 +117,25 @@ function ui_marker_enemy:Update()
 					self.ele[id].text2_zoom = self.xml:InitTextWnd("marker_zoom:npc_name",self.ele[id].marker_zoom)							
 				end					
 			end
-			
-			local vec = self:GetScreenCoordinates(st.object)
-			
-			if npc_see and npc_name ~= nil then
-				npc_name = "(!)"..npc_name
-			end		
 
-			if (vec) then
-				self.ele[id].marker:SetWndPos(vec)
-				self.ele[id].marker_zoom:SetWndPos(vec)
-				local h,v = scale_by_dist(self.ele[id].marker,marker_dist,8,8,1,50,100,true)					
-				self.ele[id].marker:SetWndSize(vec:set(h,v))
-				self.ele[id].marker_zoom:SetWndSize(vec:set(2*h,2*v))	
-				
-                local f_near    = em_near_fade_dist
-                local f_far     = em_far_fade_dist
-                local f_hide    = em_far_hide_dist
-				--marker
-				fade_by_dist(self.ele[id].marker,marker_dist,f_near,f_far,f_hide,255,255,0,94,0)
-				fade_by_dist(self.ele[id].marker_zoom,marker_dist,f_near,f_far,f_hide,255,255,0,94,0)				
-				--text1
-                fade_by_dist(self.ele[id].text1,marker_dist,f_near,f_far,f_hide,255,255,127,0,2)
-				fade_by_dist(self.ele[id].text1_zoom,marker_dist,f_near,f_far,f_hide,255,255,69,0,2)				
-				
-				if UF_MARKER_SHOW_DISTANSE then
-					self.ele[id].text1:SetText(string.format("%i m",marker_dist))
-					self.ele[id].text1:AdjustWidthToText()	
-					self.ele[id].text1_zoom:SetText(string.format("%i m",marker_dist))
-					self.ele[id].text1_zoom:AdjustWidthToText()						
-				end					
-				if UF_MARKER_SHOW_NAME then
-					--self.ele[id].text2:SetText(string.format("%s(%s)", npc_name, rank_name))
-					--self.ele[id].text2_zoom:SetText(string.format("%s(%s)", npc_name, rank_name))
-					self.ele[id].text2:SetText(string.format("%s", npc_name))
-					self.ele[id].text2:AdjustWidthToText()	
-					self.ele[id].text2_zoom:SetText(string.format("%s", npc_name))
-					self.ele[id].text2_zoom:AdjustWidthToText()						
-				end	
-				if zoom_mode then
-					self.ele[id].marker_zoom:Show(true)			
-					self.ele[id].marker:Show(false)	
-				else	
-					self.ele[id].marker:Show(true)	
-					self.ele[id].marker_zoom:Show(false)	
-				end	
-			else
-				if UF_MARKER_SHOW_DISTANSE then
-					self.ele[id].text1:SetText("")
-					self.ele[id].text1_zoom:SetText("")
-				end	
-				if UF_MARKER_SHOW_NAME then
-					self.ele[id].text2:SetText("")
-					self.ele[id].text2_zoom:SetText("")
-				end					
-				self.ele[id].marker:Show(false)
-				self.ele[id].marker_zoom:Show(false)
-			end
+			self.ele[id].marker:SetWndPos(vector2():set(400, 300))
+
+			if UF_MARKER_SHOW_DISTANSE then
+				-- self.ele[id].text1:SetText(string.format("%i m",marker_dist))
+				self.ele[id].text1:SetText("")
+				self.ele[id].text1:AdjustWidthToText()	
+				-- self.ele[id].text1_zoom:SetText(string.format("%i m",marker_dist))
+				self.ele[id].text1_zoom:SetText("")
+				self.ele[id].text1_zoom:AdjustWidthToText()						
+			end					
+			if UF_MARKER_SHOW_NAME then
+				self.ele[id].text2:SetText(string.format("%s(%s)", npc_name, rank_name))
+				self.ele[id].text2_zoom:SetText(string.format("%s(%s)", npc_name, rank_name))
+				self.ele[id].text2:SetText(string.format("%s", npc_name))
+				self.ele[id].text2:AdjustWidthToText()	
+				self.ele[id].text2_zoom:SetText(string.format("%s", npc_name))
+				self.ele[id].text2_zoom:AdjustWidthToText()						
+			end	
 		else
 			marker_enemy_storage[id] = nil
 		end
@@ -321,23 +151,10 @@ function ui_marker_enemy:Update()
 				self.ele[id].text2:SetText("")
 				self.ele[id].text2_zoom:SetText("")
 			end				
-			self.ele[id].marker:Show(false)
-			self.ele[id].marker_zoom:Show(false)
 			self.ele[id] = nil
 		end
 	end
 end
-
-function ui_marker_enemy:GetScreenCoordinates(obj)
-	--local pos = utils_obj.safe_bone_pos(obj,"bip01_spine")
-	local pos = utils_obj.safe_bone_pos(obj,"bip01_head") or obj:position()
-	local vec = pos and game.world2ui(vector():set(pos.x,pos.y + 0.2,pos.z),false)
-	if (vec and (vec.x ~= -9999) and (vec.y ~= 0)) then
-		return vec
-	end
-	return nil
-end
-
 
 ---------------------------------------------------------
 -- Callbacks
