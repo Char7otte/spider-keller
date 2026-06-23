@@ -4,6 +4,7 @@ local UF_MARKER_SHOW_DISTANSE = ui_mcm and ui_mcm.get("enemy_marker/show_distanc
 local UF_MARKER_SHOW_NAME = ui_mcm and ui_mcm.get("enemy_marker/show_name") or false
 local UF_MARKER_ACTOR_SEEN = ui_mcm and ui_mcm.get("enemy_marker/actor_seen") or false
 local marker_enemy_storage = {}
+local enemy_cache = {}
 local marker_dist
 local npc_name = "WARNING"
 unsquish_ratio              = 1
@@ -30,7 +31,7 @@ function marker_enemy_validate_npc(npc)
 	--	return false
 	--end	
 
-    if not IsMonster(npc) or not npc:alive() then
+    if not (IsMonster(npc) and  npc:alive()) then
         return false
     end
 
