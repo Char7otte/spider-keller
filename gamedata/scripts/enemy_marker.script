@@ -17,7 +17,7 @@ function marker_enemy_actor_on_update()
 			end
 		end
 	end
-	
+
 	marker_enemy_active()
 end
 
@@ -30,34 +30,20 @@ function marker_enemy_validate_npc(npc)
 	--	return false
 	--end	
 
-	if (npc:clsid() == clsid.crow) then
-		return false 
-	end	
-		
-    if not (IsStalker(npc) or IsMonster(npc)) then
+    if not IsMonster(npc) or not npc:alive() then
         return false
     end
-	
-	if not npc:alive() then
-		return false
-	end
 
-	if IsStalker(npc) then
-		return false
-	end
-	
 	marker_dist = math.sqrt(npc:position():distance_to_sqr(db.actor:position()))
-	
+
 	if  marker_dist > UF_MARKER_ENEMY_RANGE then
 		return false
 	end
-	
-	-- local actor_see = npc:see(db.actor)
-	
-	-- if (not actor_see) and UF_MARKER_ACTOR_SEEN then
-	-- 	return false
-	-- end	
-		
+ 
+	if (not npc:see(db.actor)) and UF_MARKER_ACTOR_SEEN then
+		return false
+	end
+
 	return true
 end
 
@@ -100,7 +86,6 @@ function ui_marker_enemy:InitControls()
 end
 
 function ui_marker_enemy:Update()
-	local zoom_mode = axr_main.weapon_is_zoomed
 	CUIScriptWnd.Update(self)
 	for id,_ in pairs(marker_enemy_storage) do
 		local st = db.storage[id]
@@ -108,49 +93,24 @@ function ui_marker_enemy:Update()
 			if (self.ele[id] == nil) then
 				self.ele[id] = {}
 				self.ele[id].marker = self.xml:InitStatic("marker",self)
-				if UF_MARKER_SHOW_DISTANSE then
-					self.ele[id].text1 = self.xml:InitTextWnd("marker:st_dist",self.ele[id].marker)							
-					self.ele[id].text1_zoom = self.xml:InitTextWnd("marker_zoom:st_dist",self.ele[id].marker_zoom)							
-				end	
-				if UF_MARKER_SHOW_NAME then
-					self.ele[id].text2 = self.xml:InitTextWnd("marker:npc_name",self.ele[id].marker)							
-					self.ele[id].text2_zoom = self.xml:InitTextWnd("marker_zoom:npc_name",self.ele[id].marker_zoom)							
-				end					
+				self.ele[id].text2 = self.xml:InitTextWnd("marker:npc_name",self.ele[id].marker)
 			end
 
 			self.ele[id].marker:SetWndPos(vector2():set(400, 300))
-
-			if UF_MARKER_SHOW_DISTANSE then
-				-- self.ele[id].text1:SetText(string.format("%i m",marker_dist))
-				self.ele[id].text1:SetText("")
-				self.ele[id].text1:AdjustWidthToText()	
-				-- self.ele[id].text1_zoom:SetText(string.format("%i m",marker_dist))
-				self.ele[id].text1_zoom:SetText("")
-				self.ele[id].text1_zoom:AdjustWidthToText()						
-			end					
 			if UF_MARKER_SHOW_NAME then
-				self.ele[id].text2:SetText(string.format("%s(%s)", npc_name, rank_name))
-				self.ele[id].text2_zoom:SetText(string.format("%s(%s)", npc_name, rank_name))
-				self.ele[id].text2:SetText(string.format("%s", npc_name))
-				self.ele[id].text2:AdjustWidthToText()	
-				self.ele[id].text2_zoom:SetText(string.format("%s", npc_name))
-				self.ele[id].text2_zoom:AdjustWidthToText()						
-			end	
+				self.ele[id].text2:SetText(npc_name)
+				self.ele[id].text2:AdjustWidthToText()
+			end
 		else
 			marker_enemy_storage[id] = nil
 		end
 	end
-	
+
 	for id,_ in pairs(self.ele) do
 		if (marker_enemy_storage[id] ~= true) then
-			if UF_MARKER_SHOW_DISTANSE then
-				self.ele[id].text1:SetText("")
-				self.ele[id].text1_zoom:SetText("")
-			end	
 			if UF_MARKER_SHOW_NAME then
 				self.ele[id].text2:SetText("")
-				self.ele[id].text2_zoom:SetText("")
-			end				
+			end
 			self.ele[id] = nil
 		end
 	end
