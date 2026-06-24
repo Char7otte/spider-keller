@@ -6,7 +6,7 @@ local UF_MARKER_ACTOR_SEEN = ui_mcm and ui_mcm.get("enemy_marker/actor_seen") or
 local marker_enemy_storage = {}
 local marker_dist
 local npc_name = "WARNING"
-unsquish_ratio              = 1
+-- unsquish_ratio              = 1
 
 function marker_enemy_actor_on_update()
 	local t = db.storage
