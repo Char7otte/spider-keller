@@ -1,0 +1,95 @@
+local detection_range = 30
+local detected_enemies = {}
+local alert_text = "WARNING"
+local hud = nil
+local text_pos_x = 400
+local text_pos_y = 300
+
+local actor = db.actor
+
+function on_update() 
+    local t = db.storage
+    for id, st in pairs(t) do
+        if st and st.object and is_elligible_target(st.object) then
+            if (detected_enemies[id] == true)then return end
+            detected_enemies[id] = true
+            end
+        end
+    end
+    activate_hud();
+end
+
+function is_elligible_target(npc) 
+    if not (isMonster(npc) and npc:alive()) then 
+        return false;
+    end
+
+    local distance_to_player = math.sqrt(npc:position():distance_to_sqr(actor.position()))
+    if (distance_to_player > detection_range) then 
+        return false;
+    end
+
+    return true;
+end
+
+function activate_hud() 
+    if (hud ~= nil) then return end
+    hud = createHud()
+    get_hud():AddDialogToRender(hud);
+end
+
+function deactivate_hud() 
+    if (hud == nil) then return end
+    get_hud():RemoveDialogToRender(hud);
+    hud = nil;
+end
+
+function createHud() 
+end
+
+class "enemy_alert_element" (CUIScriptWnd)
+
+function enemy_alert_element:__init() super()
+    self:SetAutoDelete(true)
+    self.xml = CScriptXMLInit()
+    self.xml:ParseFile(...)
+    self.ele = {}
+end
+
+function enemy_alert_element:__finalize()
+end
+
+function enemy_alert_element:Update() 
+    CUIScriptWnd.Update(self)
+    if next(detected_enemies) == nil then return end
+    
+    -- for id, _ in pairs(detected_enemies) do
+    --     if (self.ele[id] == nil) then
+    --         self.ele[id] = {}
+    --         self.ele[id].alert = self.xml.InitStatic("alert", self)
+    --         self.ele[id].alertText = self.xml.InitStatic("alert:text", self.ele[id].alert)
+    --     end
+    -- end
+end
+
+function actor_on_first_update()
+	marker_enemy_active()
+end
+
+function actor_on_net_destroy()
+	marker_enemy_remove()
+end
+
+function update_hud_on_show_hide()
+	marker_enemy_update()
+end
+
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update",actor_on_first_update)
+	RegisterScriptCallback("actor_on_net_destroy",actor_on_net_destroy)
+	RegisterScriptCallback("GUI_on_show",update_hud_on_show_hide)
+	RegisterScriptCallback("GUI_on_hide",update_hud_on_show_hide)
+	RegisterScriptCallback("actor_on_update",marker_enemy_actor_on_update)
+	RegisterScriptCallback("on_option_change", on_option_change)
+end
